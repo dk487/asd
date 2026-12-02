@@ -22,10 +22,10 @@ if __name__ == '__main__':
             assert 0 <= max_sum <= 200
             assert track_count == len(tracks)
             if max_sum == 0:
-                print('')
+                #print('')
                 print('sum:0')
             elif sum(tracks) <= max_sum:
-                print(*tracks)
+                #print(*tracks)
                 print('sum:' + str(sum(tracks)))
             else:
                 best_sum = 0
@@ -37,7 +37,7 @@ if __name__ == '__main__':
                         best_tracks = tracks_i
                         if best_sum == max_sum:
                             break
-                print(*best_tracks)
+                #print(*best_tracks)
                 print('sum:' + str(best_sum))                
     except EOFError:
         pass
