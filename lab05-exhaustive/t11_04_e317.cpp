@@ -2,8 +2,11 @@
 #include <string>
 #include <algorithm>
 #include <stdexcept>
+#include <limits>
 
 // https://eolymp.com/problems/317
+
+constexpr int ull_half = std::numeric_limits<unsigned long long>::digits10 >> 1;
 
 std::string str_add(std::string a, std::string b) {
     std::string s;
@@ -25,6 +28,11 @@ std::string str_add(std::string a, std::string b) {
 
     std::reverse(s.begin(), s.end());
     return s;
+}
+
+template <typename... Args>
+std::string str_add(std::string a, std::string b, Args... rest) {
+    return str_add(str_add(a, b), rest...);
 }
 
 std::string str_sub(std::string a, std::string b) {
@@ -57,22 +65,38 @@ std::string str_sub(std::string a, std::string b) {
     return s;
 }
 
+template <typename... Args>
+std::string str_sub(std::string a, std::string b, Args... rest) {
+    return str_sub(str_sub(a, b), rest...);
+}
+
 std::string str_mul10x(std::string a, int zeroes) {
-    while (zeroes--)
-        a.push_back('0');
+    a.append(zeroes, '0');
     return a;
+}
+
+std::string str_mul(std::string a, unsigned long long b) {
+    if (a == "0")
+        return "0";
+    if (a.size() <= ull_half)
+        return std::to_string(std::stoull(a) * b);
+    int mid = a.size() >> 1;
+    int zeroes = a.size() - mid;
+    std::string _a1, _a2;
+    _a1 = a.substr(0, mid);
+    _a2 = a.substr(mid);
+    return str_add(
+        str_mul10x(str_mul(_a1, b), zeroes),
+        str_mul(_a2, b));
 }
 
 std::string str_mul(std::string a, std::string b) {
     if (a == "0" || b == "0")
         return "0";
-
     if (a.size() < b.size())
         std::swap(a, b);
-
-    if (a.size() < 9 && b.size() < 9)
-        return std::to_string(std::stoull(a) * std::stoull(b));
-
+    if (b.size() <= ull_half)
+        return str_mul(a, std::stoull(b));
     int mid = a.size() >> 1;
     int zeroes = a.size() - mid;
     int di = a.size() - b.size();
@@ -91,9 +115,9 @@ std::string str_mul(std::string a, std::string b) {
 
     z0 = str_mul(_b, _d);
     z2 = str_mul(_a, _c);
-    z1 = str_sub(str_mul(str_add(_a, _b), str_add(_c, _d)), str_add(z0, z2));
+    z1 = str_sub(str_mul(str_add(_a, _b), str_add(_c, _d)), z0, z2);
 
-    return str_add(str_add(str_mul10x(z2, zeroes<<1), str_mul10x(z1, zeroes)), z0);
+    return str_add(str_mul10x(z2, zeroes<<1), str_mul10x(z1, zeroes), z0);
 }
 
 int main() {
