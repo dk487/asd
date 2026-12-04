@@ -31,7 +31,7 @@ class MyDir:
 if __name__ == '__main__':
     n = int(input())
     assert 1 <= n <= 500
-    root = MyDir('');
+    root = MyDir('')
     for i in range(n):
         root.mkdir(input())
     root.print_recursive()
