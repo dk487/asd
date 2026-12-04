@@ -6,6 +6,7 @@
 
 // https://eolymp.com/problems/317
 
+// має бути 9, але все ж
 constexpr int ull_half = std::numeric_limits<unsigned long long>::digits10 >> 1;
 
 std::string str_add(std::string a, std::string b) {
@@ -75,28 +76,75 @@ std::string str_mul10x(std::string a, int zeroes) {
     return a;
 }
 
-std::string str_mul(std::string a, unsigned long long b) {
-    if (a == "0")
+std::string str_normalize(std::string a) {
+    size_t pos = a.find_first_not_of('0');
+
+    if (pos == std::string::npos)
         return "0";
+
+    a.erase(0, pos);
+    return a;
+}
+
+std::string str_mul(std::string a, unsigned long long b) {
+    if (a == "0" || b == 0)
+        return "0";
+
+    int zeroes_a = 0;
+    size_t pos = a.size();
+    while (pos > 0 && a[pos - 1] == '0') {
+        --pos;
+        ++zeroes_a;
+    }
+    a.resize(pos);
+    if (a.empty())
+        return "0";
+
     if (a.size() <= ull_half)
-        return std::to_string(std::stoull(a) * b);
+        return str_mul10x(
+            std::to_string(std::stoull(a) * b),
+            zeroes_a);
+
     int mid = a.size() >> 1;
     int zeroes = a.size() - mid;
     std::string _a1, _a2;
     _a1 = a.substr(0, mid);
-    _a2 = a.substr(mid);
-    return str_add(
-        str_mul10x(str_mul(_a1, b), zeroes),
-        str_mul(_a2, b));
+    _a2 = str_normalize(a.substr(mid));
+    return str_mul10x(
+        str_add(
+            str_mul10x(str_mul(_a1, b), zeroes),
+            str_mul(_a2, b)),
+        zeroes_a);
 }
 
 std::string str_mul(std::string a, std::string b) {
     if (a == "0" || b == "0")
         return "0";
+
+    int zeroes_ab = 0;
+    size_t pos = a.size();
+    while (pos > 0 && a[pos - 1] == '0') {
+        --pos;
+        ++zeroes_ab;
+    }
+    a.resize(pos);
+    if (a.empty())
+        return "0";
+
+    pos = b.size();
+    while (pos > 0 && b[pos - 1] == '0') {
+        --pos;
+        ++zeroes_ab;
+    }
+    b.resize(pos);
+    if (a.empty())
+        return "0";
+
     if (a.size() < b.size())
         std::swap(a, b);
     if (b.size() <= ull_half)
-        return str_mul(a, std::stoull(b));
+        return str_mul10x(str_mul(a, std::stoull(b)), zeroes_ab);
+
     int mid = a.size() >> 1;
     int zeroes = a.size() - mid;
     int di = a.size() - b.size();
@@ -104,10 +152,10 @@ std::string str_mul(std::string a, std::string b) {
     std::string _a, _b, _c, _d, z0, z1, z2;
 
     _a = a.substr(0, mid);
-    _b = a.substr(mid);
+    _b = str_normalize(a.substr(mid));
     if (mid > di) {
         _c = b.substr(0, mid-di);
-        _d = b.substr(mid-di);
+        _d = str_normalize(b.substr(mid-di));
     } else {
         _c = "0";
         _d = b;
@@ -115,9 +163,19 @@ std::string str_mul(std::string a, std::string b) {
 
     z0 = str_mul(_b, _d);
     z2 = str_mul(_a, _c);
-    z1 = str_sub(str_mul(str_add(_a, _b), str_add(_c, _d)), z0, z2);
+    z1 = str_sub(
+        str_mul(
+            str_add(_a, _b),
+            str_add(_c, _d)),
+        z0,
+        z2);
 
-    return str_add(str_mul10x(z2, zeroes<<1), str_mul10x(z1, zeroes), z0);
+    return str_mul10x(
+        str_add(
+            str_mul10x(z2, zeroes<<1),
+            str_mul10x(z1, zeroes),
+            z0),
+        zeroes_ab);
 }
 
 int main() {
