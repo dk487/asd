@@ -137,7 +137,7 @@ std::string str_mul(std::string a, std::string b) {
         ++zeroes_ab;
     }
     b.resize(pos);
-    if (a.empty())
+    if (b.empty())
         return "0";
 
     if (a.size() < b.size())
